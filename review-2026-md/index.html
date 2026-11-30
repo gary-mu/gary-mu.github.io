@@ -479,7 +479,7 @@ window.REVIEW = {
       items: [
         { text: "OASIS Evaluator Builder live on Databricks: anyone can run GEPA without a notebook; v1's flattering lift fixed with a 3-way split", action: { type: "dive", id: "b", label: "Deep dive" } },
         { text: "OASIS in Claude: an MCP server on Databricks and a Claude plugin, so anyone on the team can build an evaluator by asking for one. Demoed Nov 18", action: { type: "link", key: "oasisMcpDeck", label: "Deck" } },
-        { text: "Vocabulary and Sentence Structure model swap ahead of the Jan 14, 2027 retirement: led across Engineering, Product and Trust, with regression tests across 88 model settings showing no significant accuracy impact, plus a validated fix from CommonLit's CTO", action: { type: "sheet", id: "vocab", label: "Details" } },
+        { text: "Vocabulary and Sentence Structure model update ahead of the Jan 14, 2027 retirement: led across Engineering, Product and Trust, with 88 experiments showing no significant accuracy impact, plus a validated fix from CommonLit's CTO, our first public engagement", action: { type: "sheet", id: "vocab", label: "Details" } },
         { text: "Graphics Accuracy two-provider benchmark: 885 verdicts per model, and the any-defect rule found as the largest accuracy lever", action: { type: "dive", id: "c", label: "Deep dive" } },
         { text: "Leaderboard contamination method: 26 benchmarks profiled, 16 labeled in the clearance tracker, Trust and Comms unblocked", action: { type: "sheet", id: "contam", label: "Details" } },
         { text: "Jev fast-classifier evaluation on day one back: 40.9% exact match, usable only as a soft \"too hard\" flag" }
@@ -488,12 +488,12 @@ window.REVIEW = {
   ],
 
   // Titles for the overlay sheets
-  sheets: { a: "Deep dive A · The anatomy of alignment", b: "Deep dive B · OASIS", c: "Deep dive C · Two models, 885 verdicts each", vocab: "Model swap: Vocabulary and Sentence Structure", contam: "Leaderboard contamination" },
+  sheets: { a: "Deep dive A · The anatomy of alignment", b: "Deep dive B · OASIS", c: "Deep dive C · Two models, 885 verdicts each", vocab: "Model update: Vocabulary and Sentence Structure", contam: "Leaderboard contamination" },
 
   goals: [
-    { n: 1, title: "Ship 2 to 3 production literacy evaluators", status: "Exceeded", statusClass: "great", delivered: "8 shipped or upgraded", deliveredNote: "Counting upgrades, 8 in all: 4 new (Subject Matter Knowledge, Conventionality, Purpose, Intertextuality) and 4 upgraded (GLA 2.0, the Sentence Structure and Vocabulary model swaps, Math Visual hardening).",
+    { n: 1, title: "Ship 2 to 3 production literacy evaluators", status: "Exceeded", statusClass: "great", delivered: "8 shipped or upgraded", deliveredNote: "Counting upgrades, 8 in all: 4 new (Subject Matter Knowledge, Conventionality, Purpose, Intertextuality) and 4 upgraded (GLA 2.0, the Sentence Structure and Vocabulary model updates, Math Visual hardening).",
       headline: "Delivered 4, each in about two weeks from expert kickoff to public release.",
-      bullet: "Led the Early Access Evaluator program end to end and shipped 4 new literacy evaluators against a goal of 2 to 3: Subject Matter Knowledge (90% accuracy), Conventionality (83%, 90% expert agreement), Purpose (84%), Intertextuality (83%), each in about two weeks from expert kickoff to public release, with the fourth shipping on my runbook. Counting upgrades, 8 evaluators shipped or upgraded: also GLA 2.0, the Sentence Structure and Vocabulary model swaps, and Math Visual hardening." },
+      bullet: "Led the Early Access Evaluator program end to end and shipped 4 new literacy evaluators against a goal of 2 to 3: Subject Matter Knowledge (90% accuracy), Conventionality (83%, 90% expert agreement), Purpose (84%), Intertextuality (83%), each in about two weeks from expert kickoff to public release, with the fourth shipping on my runbook. Counting upgrades, 8 evaluators shipped or upgraded: also GLA 2.0, the Sentence Structure and Vocabulary model updates, and Math Visual hardening." },
     { n: 2, title: "Quantitative anchoring for annotators", status: "Met", statusClass: "good", delivered: "pipeline for SAP's 1,800 passages",
       headline: "Grade-level tool and SuperAnnotate pipeline now used on every SAP batch.",
       bullet: "Built the annotation infrastructure (SuperAnnotate projects, text processing app, grade-level tool, tie-breaker orchestration and reporting) that let Student Achievement Partners run an 1,800-passage text complexity annotation, and that Learning Science and Ops use for every batch." },
@@ -540,14 +540,14 @@ window.REVIEW = {
     roadmap: ["Soften the any-defect rule (P0)", "Provider override in the Python SDK", "Expressible uncertainty, routed to a human"]
   },
 
-  // Model swap: accuracy against expert labels, before and after (from the migration reports)
+  // Model update: accuracy against expert labels, before and after (from the migration reports)
   swap: [
     { ev: "Sentence Structure", band: "grades 3 to 4", before: 56.7, after: 54.9, result: "not significant" },
     { ev: "Sentence Structure", band: "grades 5 to 12", before: 32.8, after: 55.1, result: "QWK level, 0.40 vs 0.39" },
     { ev: "Vocabulary", band: "grades 3 to 4", before: 52.4, after: 54.5, result: "not significant" },
     { ev: "Vocabulary", band: "grades 5 to 12", before: 86.4, after: 82.7, result: "not significant" }
   ],
-  swapNote: "Rigorous regression testing across 88 model settings: no significant impact on accuracy.",
+  swapNote: "Rigorous regression testing across 88 experiments: no significant impact on accuracy.",
 
   quotes: [
     { who: "Dan Quine", when: "Mar 11", text: "This is a really stellar result... Great work Gary Mu and all the Evals team!", src: "Slack", url: "https://czi.enterprise.slack.com/archives/C08DQ1E3NF9/p1773263544295519" },
@@ -576,17 +576,17 @@ window.REVIEW = {
     { head: "Standardized team-wide evaluator building on GEPA.", body: "Introduced prompt programming with DSPy and made GEPA the default optimizer for every 2026 evaluator and for OASIS, replacing hand-written prompts with evidence-driven ones that the whole team now builds with." },
     { head: "Pioneered a tried-and-true evaluator sprint playbook to scale eval building.", body: "Expert kickoff, distilled prompt, GEPA, live sniff test, Trust review, ship: four QTC evaluators delivered in about two weeks each (Subject Matter Knowledge, Conventionality, Purpose, Intertextuality), with the rest of the complete QTC shipping on the same playbook while Gary was on leave." },
     { head: "Solved problems by shipping prototypes, not proposals.", body: "GLA 2.0 (three working prototypes, the team chose his bottom-up design, shipped Jun 23), OASIS (a self-serve evaluator studio live on Databricks with SSO), and QTC distillation (Conventionality distilled into an 8B open-source model at 84% on held-out expert data, no API cost)." },
-    { head: "Raised the rigor bar for evaluators.", body: "Benchmarked the Math Visual evaluator across two providers on 295 real K-12 figures, 885 verdicts each, reported with confidence intervals, and traced 16 of 31 misses to a single prompt rule, now the P0 fix on the roadmap. Led the Vocabulary and Sentence Structure model swap across Engineering, Product and Trust ahead of the Jan 14, 2027 model retirement, with regression tests across 88 model settings showing no significant accuracy impact, and validated a fix contributed by CommonLit's CTO." },
+    { head: "Raised the rigor bar for evaluators.", body: "Benchmarked the Math Visual evaluator across two providers on 295 real K-12 figures, 885 verdicts each, reported with confidence intervals, and traced 16 of 31 misses to a single prompt rule, now the P0 fix on the roadmap. Led the Vocabulary and Sentence Structure model update across Engineering, Product and Trust ahead of the Jan 14, 2027 model retirement, with 88 experiments showing no significant accuracy impact, and validated a fix contributed by CommonLit's CTO, our first public engagement." },
     { head: "Made evaluator building AI-native.", body: "Repackaged OASIS as an MCP server hosted on Databricks and a Claude plugin, so anyone on the team can build an evaluator by asking Claude: it profiles the data, runs a model sweep, optimizes with GEPA and reports held-out lift, several evaluators per request. Merged, demoed to the team on Nov 18 with an install guide, and scoped next for external partners." },
     { head: "Elevated team process.", body: "Streamlined the data science interview loop by porting the technical exercise to HackerRank and writing the competency and interview guide, then covered an onsite on short notice to keep the Senior DS hire on schedule." }
   ],
 
   summaryBullets: [
-    "Led the Early Access Evaluator program end to end and shipped 4 new literacy evaluators against a goal of 2 to 3: Subject Matter Knowledge (90% accuracy), Conventionality (83%, 90% expert agreement), Purpose (84%), Intertextuality (83%), each in about two weeks from expert kickoff to public release. Counting upgrades, 8 evaluators shipped or upgraded: also GLA 2.0, the Sentence Structure and Vocabulary model swaps, and Math Visual hardening.",
+    "Led the Early Access Evaluator program end to end and shipped 4 new literacy evaluators against a goal of 2 to 3: Subject Matter Knowledge (90% accuracy), Conventionality (83%, 90% expert agreement), Purpose (84%), Intertextuality (83%), each in about two weeks from expert kickoff to public release. Counting upgrades, 8 evaluators shipped or upgraded: also GLA 2.0, the Sentence Structure and Vocabulary model updates, and Math Visual hardening.",
     "Built the annotation infrastructure (SuperAnnotate projects, text processing app, grade-level tool, tie-breaker orchestration and reporting) that let Student Achievement Partners run an 1,800-passage text complexity annotation, and that Learning Science and Ops use for every batch.",
     "Standardized how evaluators are built and shipped: the sniff-test design, output template, model card and Trust review chain used by all four sprints, plus OASIS, a self-serve Evaluator Builder that removes DS as the bottleneck for prompt optimization, now also an MCP server and Claude plugin so anyone on the team can build an evaluator by asking Claude.",
     "Delivered GLA 2.0 technical discovery (prototypes for all three directions; team chose mine) and the reference notebook GLA 2.0 shipped from on Jun 23.",
-    "Since Oct 1, took ownership of three deadline-driven workstreams: the Leaderboard contamination method (16 benchmarks labeled), the Vocabulary and Sentence Structure model swap ahead of the Jan 14, 2027 model retirement (led across Engineering, Product and Trust; no significant accuracy impact), and a second-provider benchmark on the Graphics Accuracy evaluator that found the largest single accuracy lever.",
+    "Since Oct 1, took ownership of three deadline-driven workstreams: the Leaderboard contamination method (16 benchmarks labeled), the Vocabulary and Sentence Structure model update ahead of the Jan 14, 2027 model retirement (led across Engineering, Product and Trust; no significant accuracy impact), and a second-provider benchmark on the Graphics Accuracy evaluator that found the largest single accuracy lever.",
     "Scaled impact through others: 119 Jira tickets opened, 40 delegated across 14 people in Eng, Docs, Learning Science and Trust; 5 Trust reviews driven to approval; onboarding, interview loop and handoff documentation that kept two launches on schedule."
   ]
 };
@@ -769,21 +769,21 @@ window.REVIEW = {
       </div>
     </div>`; } });
 
-  room({ id: "swap", n: "6", title: "lead the model swap across teams", crumb: "### 6. lead the model swap across teams", dur: 12.5, cw: 44, wall: "#16425b", flr: "#e8dcc6", ink: "#f6f1e7", em: "#ffb703", html: (r) => {
-    const who = [["Product", "approved the recommendation"], ["Trust", "reviewed and approved the swap"], ["Engineering", "schema, SDK and release changes"], ["CommonLit CTO", "sent a fix; I ran the regression"]];
+  room({ id: "swap", n: "6", title: "lead the model update across teams", crumb: "### 6. lead the model update across teams", dur: 12.5, cw: 44, wall: "#16425b", flr: "#e8dcc6", ink: "#f6f1e7", em: "#ffb703", html: (r) => {
+    const who = [["Product", "approved the recommendation"], ["Trust", "reviewed and approved the update"], ["Engineering", "schema, SDK and release changes"], ["CommonLit CTO", "sent a fix; I ran the regression"]];
     return `
-    <div class="copy">${md(r, 0.2, "###", "6. lead the model swap across teams")}
-      ${say(r, 0.5, "A model swap, led *across teams.*")}
+    <div class="copy">${md(r, 0.2, "###", "6. lead the model update across teams")}
+      ${say(r, 0.5, "A model update, led *across teams.*")}
       ${say(r, 2.2, "Vocabulary and Sentence Structure had to leave a model retiring Jan 14, 2027. I ran a thorough analysis and brought Eng, Product and Trust to *one decision.*", "sm")}
-      ${say(r, 7.6, "When CommonLit's CTO sent a fix to our public repo, I ran the regression that showed *no loss in accuracy.*", "sm")}
+      ${say(r, 7.6, "In our first public engagement, CommonLit's CTO sent a fix. My regression showed *no loss in accuracy.*", "sm")}
     </div>
     <div class="set col">
       <div class="hub">
         ${who.map((w, i) => `<div class="hubc a pop" style="${T(r, 2.6 + i * 0.6)}"><b>${w[0]}</b><span>${w[1]}</span></div>`).join("")}
-        <div class="hubmid a pop" style="${T(r, 1.8)}">model<br>swap</div>
+        <div class="hubmid a pop" style="${T(r, 1.8)}">model<br>update</div>
       </div>
       <div class="acc a" style="${T(r, 5.6)}">
-        <h4>accuracy vs expert labels · before, after the swap</h4>
+        <h4>accuracy vs expert labels · before, after the update</h4>
         <div class="accrow">${D.swap.map((x, i) => `<div class="accg">
           <div class="accbars"><div class="accb b1" style="--t:${(r.a + 6.0 + i * 0.25).toFixed(2)};--h:${x.before}"><span>${x.before}%</span></div><div class="accb b2" style="--t:${(r.a + 6.5 + i * 0.25).toFixed(2)};--h:${x.after}"><span>${x.after}%</span></div></div>
           <b>${x.ev === "Sentence Structure" ? "Sentence Str." : x.ev}</b><i>${x.band}</i></div>`).join("")}</div>
@@ -822,7 +822,7 @@ window.REVIEW = {
   room({ id: "outro", n: "+", title: "what comes next, and the rating", crumb: "## what comes next", dur: 9.5, wall: "#f6f1e7", flr: "transparent", ink: "#1d1b22", em: "#c2311f", cls: "pad", html: (r) => `
     <div class="copy">${md(r, 0.2, "##", "things I am doing more of in 2027")}
       <ul>
-        <li class="a" style="${T(r, 0.8)}"><span>paired tests on every model swap</span></li>
+        <li class="a" style="${T(r, 0.8)}"><span>paired tests on every model update</span></li>
         <li class="a" style="${T(r, 1.5)}"><span>democratized eval building with OASIS, for CZI and as a potential partner solution</span></li>
         <li class="a" style="${T(r, 2.2)}"><span>owning the planning cycle, not one project</span></li>
       </ul>
@@ -871,14 +871,14 @@ window.REVIEW = {
     <p>June to September I was on parental leave. GLA 2.0 and Intertextuality shipped on my notebook and runbook, SAP annotation ran on the pipeline I built, and the team built out the QTC suite with GEPA and the playbook.</p>
     <h3>5. elevate the rigor of evaluator building</h3>
     <p>I revisited the Math Visual evaluator, and helped the team measure it and expand the model offering to more providers. Comparing Gemini 3.6 Flash and Muse Spark 1.3 on 295 real K-12 figures showed where each one fails: both right on 265, only Gemini on 16, only Muse on 9, neither on 5. 16 of Gemini's 31 misses traced to one prompt rule, now tightened so a defect counts only when it changes the answer.</p>
-    <h3>6. lead the model swap across teams</h3>
-    <p>Vocabulary and Sentence Structure had to leave a model retiring Jan 14, 2027. I ran a thorough analysis and brought Engineering, Product and Trust to one decision. Rigorous regression testing across 88 model settings found no significant impact on accuracy: Sentence Structure 56.7% to 54.9% for grades 3 to 4 and QWK level at 0.40 vs 0.39 for grades 5 to 12; Vocabulary 52.4% to 54.5% for grades 3 to 4 and 86.4% to 82.7% for grades 5 to 12. When CommonLit's CTO sent a fix to our public repo, I ran the regression that showed no loss in accuracy: 54.0% vs 54.6% for grades 3 to 4, 52.0% vs 52.0% for grades 5 to 12.</p>
+    <h3>6. lead the model update across teams</h3>
+    <p>Vocabulary and Sentence Structure had to leave a model retiring Jan 14, 2027. I ran a thorough analysis and brought Engineering, Product and Trust to one decision. Rigorous regression testing across 88 experiments found no significant impact on accuracy: Sentence Structure 56.7% to 54.9% for grades 3 to 4 and QWK level at 0.40 vs 0.39 for grades 5 to 12; Vocabulary 52.4% to 54.5% for grades 3 to 4 and 86.4% to 82.7% for grades 5 to 12. In our first public engagement, CommonLit's CTO sent a fix to our public repo, and I ran the regression that showed no loss in accuracy: 54.0% vs 54.6% for grades 3 to 4, 52.0% vs 52.0% for grades 5 to 12.</p>
     <h3>7. make it AI-native</h3>
     <p>OASIS became an MCP server on Databricks and a Claude plugin. Anyone on the team can now build an evaluator by asking Claude: it profiles the data, sweeps models for a baseline, optimizes with GEPA, reports held-out lift and logs every run to MLflow. Merged, and demoed to the team on Nov 18. <a href="${D.meta.oasisMcpDeck}" target="_blank" rel="noopener">Deck</a>.</p>
     <h3>8. ship through other people</h3>
     <p>119 tickets opened, 40 delegated to 14 people. Five Trust reviews approved. An interview loop rebuilt and one Senior DS hired.</p>
     <h2>things I am doing more of in 2027</h2>
-    <ul><li>paired tests on every model swap</li><li>democratized eval building with OASIS, for CZI and as a potential partner solution</li><li>owning the planning cycle, not one project</li></ul>
+    <ul><li>paired tests on every model update</li><li>democratized eval building with OASIS, for CZI and as a potential partner solution</li><li>owning the planning cycle, not one project</li></ul>
     <h2>self-rating</h2>
     <p><b>${esc(D.rating.value)}.</b> ${esc(D.rating.meaning)}</p>
     <h2>at a glance, ready to paste</h2>
