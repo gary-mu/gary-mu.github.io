@@ -51,6 +51,8 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("main: deep dive A says every one improved significantly from baseline", /The baseline\s*Every one improved significantly from baseline\./.test(dive));
   const allText = await p.evaluate(() => document.body.textContent + [...document.querySelectorAll("template")].map((x) => x.content.textContent).join(" "));
   ok("main: no 'missed first' left on the page or in its sheets", !/missed first/i.test(allText));
+  ok("main: model update wording (88 experiments, first public engagement), old wording gone", /A model update, led across teams\./.test(allText) && /Rigorous regression testing across 88 experiments/.test(allText) && /In our first public engagement, CommonLit's CTO sent a fix/.test(allText) && !/model swap|88 model settings|and I said so/i.test(allText));
+  ok("main: Math Visual deep dive says the result supported a second provider", /which supported expanding our model offering to a second provider/.test(allText));
   const opened = await p.evaluate(() => { for (const e of document.querySelectorAll(".era")) { e.click(); const d = document.querySelector('button[data-sheet="a"]'); if (d) { d.click(); return true; } } return false; });
   await wait(900);
   if (opened) { await p.evaluate(() => document.querySelector('#sheet-body .step[data-step="1"]').scrollIntoView({ block: "center" })); await wait(1600); }
@@ -66,6 +68,7 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("reels: top track says delivered 8 (4 new, 4 upgraded)", /Target 2 to 3\.\s*Delivered 8\./.test(t) && /4 new, 4 upgraded/.test(t));
   ok("reels: nothing left saying 'Delivered 4' or 'Four literacy evaluators'", !/Delivered 4\.|Four literacy evaluators/.test(t));
   ok("reels: top track says improved significantly from baseline, not 'missed first'", /Each new one improved significantly from baseline/.test(t) && !/missed first/i.test(t));
+  ok("reels: Math Visual card says rigor and an expanded model offering, not 'Honest numbers'", /Raised the rigor of Math Visual/.test(t) && /The experiment expanded our model offering to a second provider\./.test(t) && !/Honest numbers|and I said so/i.test(t));
   ok("reels: last card links to REVIEW.md", (await p.$$eval('#cards a[href="../review-2026-md/"]', (a) => a.length)) === 1);
   const n = await p.$$eval("#cards .card", (c) => c.length);
   await p.keyboard.press("p");
@@ -75,6 +78,10 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
     if (/Top track/.test(tx)) {
       await wait(700); await p.screenshot({ path: path.join(out, "open-reels-toptrack.png") });
       ok("reels: top track card fits without overflow", await p.evaluate(() => { const c = document.querySelector("#cards .card.active"); return c.scrollHeight <= c.clientHeight + 2; }));
+    }
+    if (/Raised the rigor of Math Visual/.test(tx)) {
+      await wait(700); await p.screenshot({ path: path.join(out, "open-reels-mathvisual.png") });
+      ok("reels: Math Visual card fits without overflow", await p.evaluate(() => { const c = document.querySelector("#cards .card.active"); return c.scrollHeight <= c.clientHeight + 2; }));
     }
     if (i === n - 1) { await wait(700); await p.screenshot({ path: path.join(out, "open-reels-last.png") }); }
     await p.keyboard.press("ArrowRight"); await wait(120);
@@ -91,13 +98,15 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("trailer: counts are 8, 1800, 885, 119, 96.5, 95.7, 88", counts.join() === "8,1800,885,119,96.5,95.7,88", counts.join());
   ok("trailer: no 1,770 in the text or the count targets", !/1,?770/.test(t) && !counts.includes("1770"));
   ok("trailer: says verdicts benchmarked per model", /verdicts benchmarked per model/.test(t));
-  ok("trailer: has the model swap scene and OASIS in Claude", /led a model swap across teams/i.test(t) && /OASIS in Claude/.test(t) && /No significant impact on accuracy\./.test(t));
+  ok("trailer: has the model update scene and OASIS in Claude", /led a model update across teams/i.test(t) && /OASIS in Claude/.test(t) && /No significant impact on accuracy\./.test(t));
+  ok("trailer: Math Visual frame says rigor and an expanded model offering", /Raised the rigor of Math Visual/.test(t) && /Experiments that expanded our model offering\./.test(t) && /Within a point of each other on 295 real math figures\./.test(t) && !/And I said so|numbers honest|P0 fix/i.test(t));
+  ok("trailer: 88 frame says experiments to update safely and the first public engagement", /88\s*experiments to update Vocabulary and Sentence Structure safely/.test(t.replace(/\b0\s*experiments/, "88 experiments")) && /First public engagement: a fix from CommonLit's CTO, validated\./.test(t) && !/model swap|model settings|brought to one decision/i.test(t));
   ok("trailer: scene 3 says every one improved significantly from baseline, not 'missed first'", /Every one improved significantly from baseline\./.test(t) && /How\? I went back to the experts\./.test(t) && !/missed first/i.test(t));
   ok("trailer: end card sends people to REVIEW.md (garymu.com/review-2026-md)", await p.evaluate(() => { const s = [...document.querySelectorAll(".scene")].pop(), a = s.querySelector(".lede a"); return /The full story: garymu\.com\/review-2026-md$/.test(s.querySelector(".lede").textContent.trim()) && !!a && a.getAttribute("href") === "../review-2026-md/"; }));
   ok("trailer: nine scenes that tile 0 to 31 s with no gap", await p.evaluate(() => { const s = [...document.querySelectorAll(".scene")].map((e) => [+e.dataset.in, +e.dataset.out]); return s.length === 9 && s[0][0] === 0 && s[8][1] === 31 && s.every((x, i) => !i || x[0] === s[i - 1][1]); }));
   ok("trailer: still exactly 30 s", (await p.evaluate(() => window.__duration)) === 30000);
   // the player: pause, scrubber, REVIEW.md still linked (the full set of player checks is _build/trailer_player.js)
-  ok("trailer: the buttons under the end card still link to REVIEW.md", (await p.$$eval('#controls a[href="../review-2026-md/"]', (a) => a.length)) === 1);
+  ok("trailer: under the end card there is only Replay and REVIEW.md, and no link to any other site", await p.evaluate(() => { const c = [...document.querySelectorAll("#controls > *")].map((x) => x.tagName + ":" + (x.getAttribute("href") || x.id)); const links = [...new Set([...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")))]; return c.join() === "BUTTON:replay,A:../review-2026-md/" && links.join() === "../review-2026-md/"; }));
   const now = () => p.evaluate(() => window.__time()), pstate = () => p.evaluate(() => document.querySelector("#pp").dataset.state);
   await p.evaluate(() => window.__seek(4000));                       // start from a known, held frame
   await p.mouse.move(640, 300); await p.mouse.move(650, 310); await wait(300);
@@ -123,7 +132,10 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   const rd = await p.evaluate(() => document.querySelector("#read").textContent.replace(/\s+/g, " "));
   ok("REVIEW.md: 8 evaluators shipped or upgraded, 885 per model", /8 evaluators shipped or upgraded\./.test(rd) && /885 verdicts benchmarked per model/.test(rd));
   ok("REVIEW.md: chapter 1 says every one improved significantly from baseline", /Every one improved significantly from baseline/.test(rd) && !/underperformed/i.test(rd));
-  ok("REVIEW.md: Trust card says approved", /reviewed and approved the swap/.test(await p.evaluate(() => document.querySelector(".r-swap").textContent)));
+  const sw = await p.evaluate(() => document.querySelector(".r-swap").textContent.replace(/\s+/g, " "));
+  ok("REVIEW.md: Trust card says approved", /reviewed and approved the update/.test(sw));
+  ok("REVIEW.md: chapter 6 says model update, 88 experiments and the first public engagement", /A model update, led across teams\./.test(sw) && /across 88 experiments/.test(sw) && /In our first public engagement, CommonLit's CTO sent a fix/.test(sw) && /6\. lead the model update across teams/.test(rd) && /across 88 experiments found no significant impact/.test(rd) && /In our first public engagement, CommonLit's CTO/.test(rd));
+  ok("REVIEW.md: no 'model swap' or '88 model settings' left", !/model swap|88 model settings/i.test(rd + sw + (await p.evaluate(() => document.querySelector("#stage").textContent))));
   await p.close();
 
   ok("no page errors", errs.length === 0, errs.join(" | "));
