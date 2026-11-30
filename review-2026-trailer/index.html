@@ -149,11 +149,38 @@ h2.big small { font-family: var(--sans); font-weight: 500; font-size: calc(var(-
 /* chrome */
 .progress { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * .45); background: rgba(255,255,255,.08); }
 #bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--coral), var(--gold), var(--mint), var(--sky), var(--violet)); }
-.controls { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 5); display: flex; gap: calc(var(--u) * 1.2); justify-content: center; opacity: 0; pointer-events: none; transition: opacity .5s; }
+.controls { position: absolute; z-index: 4; left: 0; right: 0; bottom: max(calc(var(--u) * 5), calc(var(--pp) * 1.5 + var(--u) * 1)); display: flex; gap: calc(var(--u) * 1.2); justify-content: center; opacity: 0; pointer-events: none; transition: opacity .5s; }
 .controls.show { opacity: 1; pointer-events: auto; }
 .controls button, .controls a { font: inherit; font-size: calc(var(--u) * 1.4); font-weight: 600; color: var(--ink); text-decoration: none; cursor: pointer; padding: calc(var(--u) * .9) calc(var(--u) * 1.8); border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); }
 .controls button { background: var(--ink); color: #0b0a12; border-color: var(--ink); }
 .capture .controls { display: none; }
+
+/* player: pause, scrub and time. It shows on a pointer move or a tap, while paused and at the end, and
+   fades out during playback. Sized in px with limits so it stays a real touch target on a phone. */
+.stage { --pp: clamp(38px, calc(var(--su) * 3), 52px); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* a tap pauses: no zoom, no grey flash */
+.progress { transition: opacity .25s; }
+.player { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: calc(var(--pp) * .4);
+  padding: calc(var(--pp) * .2) calc(var(--pp) * .55) calc(var(--pp) * .3); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.player::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 230%; pointer-events: none;
+  background: linear-gradient(to top, rgba(7,6,13,.92), rgba(7,6,13,.6) 45%, rgba(7,6,13,0)); }
+.stage.chrome .player, .stage.paused .player { opacity: 1; pointer-events: auto; }
+.stage.chrome .progress, .stage.paused .progress { opacity: 0; }
+.pp { flex: none; width: var(--pp); height: var(--pp); border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: var(--ink); background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); padding: 0; }
+@media (hover: hover) { .pp:hover { background: rgba(255,255,255,.2); } .seek:hover .knob { transform: translate(-50%, -50%) scale(1.25); } }
+.pp svg { grid-area: 1 / 1; width: 52%; height: 52%; fill: currentColor; display: none; }
+.pp[data-state="playing"] .i-pause, .pp[data-state="paused"] .i-play, .pp[data-state="ended"] .i-replay { display: block; }
+.seek { position: relative; flex: 1; min-width: 0; height: var(--pp); cursor: pointer; touch-action: none; --f: 0; }
+.seek .rail { position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--pp) * .13); transform: translateY(-50%); border-radius: 999px; background: rgba(255,255,255,.24); overflow: hidden; }
+.seek .fill { position: absolute; inset: 0; background: linear-gradient(90deg, var(--coral), var(--gold), var(--mint), var(--sky), var(--violet)); clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0); }
+.seek .knob { position: absolute; top: 50%; left: calc(var(--f) * 100%); width: calc(var(--pp) * .38); height: calc(var(--pp) * .38); border-radius: 50%; background: #fff;
+  transform: translate(-50%, -50%); box-shadow: 0 1px 6px rgba(0,0,0,.5); transition: transform .15s; }
+.seek.drag .knob { transform: translate(-50%, -50%) scale(1.25); }
+.time { flex: none; font-family: var(--mono); font-size: calc(var(--pp) * .32); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.seek:focus-visible { outline: none; }
+.seek:focus-visible .knob { box-shadow: 0 0 0 3px var(--gold), 0 1px 6px rgba(0,0,0,.5); }   /* keyboard focus sits on the knob */
+.capture .player { display: none; }
 
 </style>
 </head>
@@ -266,6 +293,16 @@ h2.big small { font-family: var(--sans); font-weight: 500; font-size: calc(var(-
       </section>
 
       <div class="progress"><div id="bar"></div></div>
+      <!-- player: pause, scrub and time. On the page only, never in the video. -->
+      <div class="player" id="player">
+        <button class="pp" id="pp" type="button" aria-label="Pause" data-state="playing">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a.7.7 0 0 0 1.08.59l9.9-6.4a.7.7 0 0 0 0-1.18l-9.9-6.4A.7.7 0 0 0 8 5.6z"/></svg>
+          <svg class="i-replay" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+        </button>
+        <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Seek through the trailer" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-valuetext="0 of 30 seconds"><i class="rail"><i class="fill"></i></i><i class="knob"></i></div>
+        <span class="time" id="time">0:00 / 0:30</span>
+      </div>
       <div class="controls" id="controls">
         <button id="replay">Replay ↻</button>
         <a href="../review-2026/">Open the full site ↗</a>
@@ -469,8 +506,9 @@ window.REVIEW = {
 </script>
   <script>
 /* 2026 Unwrapped · 30-second trailer engine.
-   One clock drives everything. Live, the clock is a 30 s Web Animation; for capture, window.__seek(ms)
-   pauses every animation on the page, sets it to that timestamp and redraws, so each video frame is exact. */
+   One clock drives everything. Live, the clock is a 30 s Web Animation; seek(t, run) puts every animation
+   on the page at t and either runs or holds it. The player (pause, scrubber, keys) and the frame-by-frame
+   capture (window.__seek(ms)) both go through it, so a paused or captured frame is exact. */
 (function () {
   const D = window.REVIEW;
   const DUR = 30000;
@@ -548,7 +586,10 @@ window.REVIEW = {
   const counts = $$(".count").map((el) => ({ el, to: +el.dataset.to, from: +(el.dataset.from || 0), at: +el.dataset.at * 1000, dur: +el.dataset.dur * 1000, dec: +(el.dataset.dec || 0) }));
   const fmt0 = new Intl.NumberFormat("en-US");
   const bar = $("#bar"), controls = $("#controls");
+  const player = $("#player"), pp = $("#pp"), seekEl = $("#seek"), timeEl = $("#time");
+  const CAPTURE = document.documentElement.classList.contains("capture");
   const FADE = 320;
+  let shownSec = -1;
   function draw(t) {
     scenes.forEach((s) => {
       const o = Math.max(0, Math.min(1, (t - s.a) / FADE, (s.b - t) / FADE));
@@ -560,24 +601,99 @@ window.REVIEW = {
     });
     bar.style.width = Math.min(100, (t / DUR) * 100) + "%";
     controls.classList.toggle("show", t >= DUR - 50);
+    seekEl.style.setProperty("--f", Math.min(1, t / DUR).toFixed(4));
+    const sec = Math.floor(t / 1000 + 1e-6);
+    if (sec !== shownSec) {
+      shownSec = sec;
+      timeEl.textContent = `0:${String(sec).padStart(2, "0")} / 0:30`;
+      seekEl.setAttribute("aria-valuenow", sec); seekEl.setAttribute("aria-valuetext", `${sec} of 30 seconds`);
+    }
   }
   const master = stage.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: "both" });
-  function tick() { draw(Math.min(DUR, master.currentTime || 0)); requestAnimationFrame(tick); }
+  const now = () => Math.max(0, Math.min(DUR, master.currentTime || 0));
+  // the film is the master clock plus every CSS animation; transitions (the player's own fades) are left alone
+  const film = () => document.getAnimations().filter((a) => a === master || !(typeof CSSTransition !== "undefined" && a instanceof CSSTransition));
+
+  /* Put the whole film at t (ms), then run it from there or hold it.
+     Each animation is paused, set, and played only if it still has time left: play() on a finished
+     animation would rewind it to zero and undo everything already on screen. */
+  let playing = !CAPTURE, scrubbing = false, resume = false, idle = 0, over = false;
+  function seek(t, run) {
+    t = Math.max(0, Math.min(DUR, t));
+    film().forEach((a) => {
+      a.pause(); a.currentTime = t;
+      if (run && t < a.effect.getComputedTiming().endTime) a.play();
+    });
+    playing = !!run && t < DUR;
+    draw(t); ui();
+  }
+  function ui() {
+    if (CAPTURE) return;
+    const state = now() >= DUR ? "ended" : playing ? "playing" : "paused";
+    stage.classList.toggle("paused", !playing);
+    pp.dataset.state = state;
+    pp.setAttribute("aria-label", state === "ended" ? "Replay" : state === "playing" ? "Pause" : "Play");
+  }
+  function wake() {                                  // show the player, then let it fade while the film plays
+    if (CAPTURE) return;
+    stage.classList.add("chrome"); clearTimeout(idle);
+    idle = setTimeout(function nap() {
+      if (scrubbing || over) idle = setTimeout(nap, 1000);
+      else stage.classList.remove("chrome");
+    }, 2600);
+  }
+  function toggle() { const t = now(); if (t >= DUR) seek(0, true); else seek(t, !playing); wake(); }
+  function replay() { seek(0, true); wake(); }
+  function step(ms) { const t = now(); seek(t + ms, playing || t >= DUR); wake(); }   // after the end, stepping back plays on
+  function tick() {
+    const t = now(); draw(t);
+    if (playing && t >= DUR) { playing = false; ui(); }
+    requestAnimationFrame(tick);
+  }
 
   window.__duration = DUR;
-  window.__seek = function (ms) {                    // capture and scrubbing: exact frame at ms
-    document.getAnimations().forEach((a) => { a.pause(); a.currentTime = ms; });
-    draw(ms);
-  };
-  function replay() { document.getAnimations().forEach((a) => { a.currentTime = 0; a.play(); }); }
+  window.__time = now;
+  window.__seek = function (ms) { seek(ms, false); };   // capture and tests: the exact frame at ms, held
+
   $("#replay").addEventListener("click", replay);
+  pp.addEventListener("click", toggle);
+  stage.addEventListener("click", (e) => { if (!e.target.closest("a, button, .player")) toggle(); });   // click or tap the film to pause
+  stage.addEventListener("pointermove", wake);
+  // a mouse resting on the player keeps it up; a finger does not (on a phone, hover sticks to the last thing tapped)
+  player.addEventListener("pointerenter", (e) => { over = e.pointerType === "mouse"; });
+  player.addEventListener("pointerleave", () => { over = false; });
+  stage.addEventListener("focusin", wake);
+
+  /* scrubber: drag or tap anywhere on the bar */
+  const frac = (e) => { const r = seekEl.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  seekEl.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    try { seekEl.setPointerCapture(e.pointerId); } catch (_) {}
+    resume = playing || now() >= DUR; scrubbing = true; seekEl.classList.add("drag");
+    seek(frac(e) * DUR, false); wake();
+  });
+  seekEl.addEventListener("pointermove", (e) => { if (scrubbing) seek(frac(e) * DUR, false); });
+  const endScrub = () => {
+    if (!scrubbing) return;
+    scrubbing = false; seekEl.classList.remove("drag");
+    seek(now(), resume); wake();
+  };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => seekEl.addEventListener(n, endScrub));
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "r" || e.key === "R") replay();
-    if (e.key === " ") { e.preventDefault(); const run = master.playState === "running"; document.getAnimations().forEach((a) => (run ? a.pause() : a.play())); }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const onButton = !!e.target.closest("a, button");            // Space and Enter already work on those
+    if ((e.key === " " || e.key === "k" || e.key === "K") && !(onButton && e.key === " ")) { e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-2000); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step(2000); }
+    else if (e.key === "Home") { e.preventDefault(); seek(0, playing || now() >= DUR); wake(); }
+    else if (e.key === "End") { e.preventDefault(); seek(DUR, false); wake(); }
+    else if (e.key === "r" || e.key === "R") replay();
   });
 
-  if (document.documentElement.classList.contains("capture")) window.__seek(0);
-  else requestAnimationFrame(tick);
+  if (CAPTURE) window.__seek(0);
+  else { ui(); wake(); requestAnimationFrame(tick); }
 })();
 
 </script>

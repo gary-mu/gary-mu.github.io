@@ -17,11 +17,11 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
 (async () => {
   const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: "new" });
   const errs = [];
-  const open = async (d, w, h) => {
+  const open = async (d, w, h, query = "") => {
     const p = await b.newPage();
     p.on("pageerror", (e) => errs.push(d + ": " + e.message));
     await p.setViewport({ width: w, height: h });
-    await p.goto(url(d), { waitUntil: "networkidle0" });
+    await p.goto(url(d) + (query ? (live ? "&" : "?") + query : ""), { waitUntil: "networkidle0" });
     await p.evaluate(() => document.fonts.ready);
     return p;
   };
@@ -96,6 +96,24 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("trailer: end card sends people to REVIEW.md (garymu.com/review-2026-md)", await p.evaluate(() => { const s = [...document.querySelectorAll(".scene")].pop(), a = s.querySelector(".lede a"); return /The full story: garymu\.com\/review-2026-md$/.test(s.querySelector(".lede").textContent.trim()) && !!a && a.getAttribute("href") === "../review-2026-md/"; }));
   ok("trailer: nine scenes that tile 0 to 31 s with no gap", await p.evaluate(() => { const s = [...document.querySelectorAll(".scene")].map((e) => [+e.dataset.in, +e.dataset.out]); return s.length === 9 && s[0][0] === 0 && s[8][1] === 31 && s.every((x, i) => !i || x[0] === s[i - 1][1]); }));
   ok("trailer: still exactly 30 s", (await p.evaluate(() => window.__duration)) === 30000);
+  // the player: pause, scrubber, REVIEW.md still linked (the full set of player checks is _build/trailer_player.js)
+  ok("trailer: the buttons under the end card still link to REVIEW.md", (await p.$$eval('#controls a[href="../review-2026-md/"]', (a) => a.length)) === 1);
+  const now = () => p.evaluate(() => window.__time()), pstate = () => p.evaluate(() => document.querySelector("#pp").dataset.state);
+  await p.evaluate(() => window.__seek(4000));                       // start from a known, held frame
+  await p.mouse.move(640, 300); await p.mouse.move(650, 310); await wait(300);
+  const pb = await p.evaluate(() => { const r = document.querySelector("#pp").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  await p.mouse.click(pb[0], pb[1]); await wait(600);
+  const ran = (await pstate()) === "playing" && (await now()) > 4300;
+  await p.mouse.click(pb[0], pb[1]); await wait(150);
+  const held = await now(); await wait(600);
+  ok("trailer: the button plays and pauses the film (the clock runs, then holds)", ran && (await pstate()) === "paused" && (await now()) === held, `held at ${Math.round(held)}`);
+  const sk = await p.evaluate(() => { const r = document.querySelector("#seek").getBoundingClientRect(); return [r.x, r.width, r.y + r.height / 2]; });
+  await p.mouse.move(sk[0] + sk[1] * 0.1, sk[2]); await p.mouse.down(); await p.mouse.move(sk[0] + sk[1] * 0.5, sk[2], { steps: 6 }); await p.mouse.up(); await wait(200);
+  ok("trailer: dragging the scrubber to the middle shows 0:15 and that scene", Math.abs((await now()) - 15000) < 150 && (await p.evaluate(() => document.querySelector("#time").textContent === "0:15 / 0:30" && document.querySelectorAll(".scene")[3].style.opacity === "1" && getComputedStyle(document.querySelectorAll(".scene")[3].querySelectorAll(".swap h2")[1]).opacity === "1")), `t=${Math.round(await now())}`);
+  await p.screenshot({ path: path.join(out, "open-trailer-player.png") });
+  await p.close();
+  p = await open("review-2026-trailer", 1280, 720, "capture");
+  ok("trailer: the player is left out of the video capture", await p.evaluate(() => getComputedStyle(document.querySelector("#player")).display === "none"));
   await p.close();
 
   // ---- REVIEW.md ----
