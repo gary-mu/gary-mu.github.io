@@ -244,7 +244,7 @@ svg.prop { display: block; overflow: visible; }
 .pol .stars { color: #d99a00; letter-spacing: .22em; font-size: calc(var(--u) * 1.25); margin-top: calc(var(--u) * .7); }
 .pol a { display: block; margin-top: calc(var(--u) * .3); color: var(--brick); text-underline-offset: .2em; }
 .pol span { display: block; font-family: var(--mono); font-size: calc(var(--u) * .95); margin-top: calc(var(--u) * 1); opacity: .7; }
-@media (max-aspect-ratio: 4/5) { .pins { transform: scale(1.05); gap: calc(var(--u) * 1.5); flex-wrap: wrap; justify-content: center; bottom: calc(var(--u) * 5); } .pol { width: calc(var(--u) * 42); } .pol p { font-size: calc(var(--u) * 3.6); } .pol span { font-size: calc(var(--u) * 2.3); } }
+@media (max-aspect-ratio: 4/5) { .pins { transform: none; gap: calc(var(--u) * 2.6) calc(var(--u) * 2); flex-wrap: wrap; justify-content: center; bottom: calc(var(--ru) * 4); } .pol { width: calc(var(--u) * 44); padding: calc(var(--u) * 2.2) calc(var(--u) * 2.2) calc(var(--u) * 2.4); } .pol p { font-size: calc(var(--u) * 4.6); } .pol span { font-size: calc(var(--u) * 2.8); } }
 
 /* room 10 · the notepad */
 .pad .wall { background: var(--paper) repeating-linear-gradient(transparent 0 calc(var(--u) * 3.9), rgba(60,90,160,.22) calc(var(--u) * 3.9) calc(var(--u) * 4)); }
@@ -343,20 +343,35 @@ body.previewing { overflow: hidden; }
   .term { font-size: calc(var(--u) * 1.4); }
   .cal span, .dots31 p, .box .l, .ev .v { font-size: calc(var(--u) * 1.3); }
   .r-open .set { left: auto; right: calc(var(--ox) + var(--u) * 6); justify-content: flex-end; transform-origin: bottom right; }
-  .nums { transform: scale(1.6); gap: calc(var(--u) * 2.5); }
-  .num .n { font-size: calc(var(--u) * 6.8); }
-  .num .l { font-size: calc(var(--u) * 1.8); max-width: calc(var(--u) * 18); line-height: 1.25; }
-  /* plates size from --pu, which shrinks on tall tablets so two rows still fit on the floor */
-  .plates { --pu: min(1vw, .46vh); transform: none; flex-wrap: wrap; gap: calc(var(--pu) * 3) calc(var(--pu) * 2); left: 4vw; right: 4vw; bottom: calc(var(--pu) * 5); }
-  .plate { width: calc(var(--pu) * 28); }
-  .plate .dish { width: calc(var(--pu) * 22); height: calc(var(--pu) * 8); font-size: calc(var(--pu) * 5); gap: calc(var(--pu) * 1.4); }
-  .plate .dish i { font-size: calc(var(--pu) * 4.4); }
-  .plate .g { font-size: calc(var(--pu) * 3.1); margin-top: calc(var(--pu) * 1.5); }
-  .plate .d { font-size: calc(var(--pu) * 2.5); margin-top: calc(var(--pu) * 1); }
-  .plate .d b { font-size: calc(var(--pu) * 2); }
-  .plate .stamp { font-size: calc(var(--pu) * 2.7); }
+  /* yellow room: one number to a row, each with its label under it, filling the wall under the copy.
+     The stack has its own unit so it shrinks on a short screen instead of climbing into the copy. */
+  .r-what { --floor: calc(var(--u) * 12); }
+  .set.nums { --u: min(var(--ru), calc((var(--fh) - var(--ru) * 74) / 118)); transform: none; flex-direction: column; align-items: flex-start; left: 6vw; right: 6vw; gap: calc(var(--u) * 6); bottom: calc(var(--ru) * 17); }
+  .num .n { font-size: calc(var(--u) * 30); }
+  .num .l { font-size: calc(var(--u) * 3.9); max-width: none; margin-top: calc(var(--u) * 2.2); line-height: 1.3; }
+  /* pink room: the table comes up to just under the copy and holds the plates two to a row; the memoji
+     takes the sixth place. Plates size from --pu, which shrinks when three rows would not fit. */
+  .r-job { --floor: calc(100% - var(--u) * 54); --pu: min(1vw, calc((var(--fh) - var(--u) * 62) / 126)); }
+  .set.plates { transform: none; flex-wrap: wrap; align-content: center; gap: calc(var(--pu) * 5) calc(var(--pu) * 4); left: calc(50% - var(--pu) * 46); right: calc(50% - var(--pu) * 46); top: calc(var(--u) * 56); bottom: calc(var(--u) * 2); }
+  .plate { width: calc(var(--pu) * 43.5); }
+  .plate:nth-child(5) { margin-left: calc(var(--pu) * 47.5); }
+  .plate .dish { width: calc(var(--pu) * 36); height: calc(var(--pu) * 12.5); font-size: calc(var(--pu) * 7.6); gap: calc(var(--pu) * 2.2); }
+  .plate .dish i { font-size: calc(var(--pu) * 7); }
+  .plate .g { font-size: calc(var(--pu) * 4); margin-top: calc(var(--pu) * 2); }
+  .plate .d { font-size: calc(var(--pu) * 3.1); margin-top: calc(var(--pu) * 1.2); }
+  .plate .d b { font-size: calc(var(--pu) * 2.6); }
+  .plate .stamp { font-size: calc(var(--pu) * 4.2); }
+  .r-job .who { z-index: 3; left: calc(50vw - var(--pu) * 44); margin-left: 0; width: calc(var(--pu) * 40); bottom: 0; margin-bottom: calc(var(--pu) * -3); }
   .boxes .side { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: calc(var(--u) * 4); width: max-content; justify-items: center; }
-  .r-leave .set { transform: scale(1.75); gap: calc(var(--u) * 2.5); }
+  /* leave room: the calendar and the four notes run the width of the screen, the bassinet stands under them */
+  .r-leave { --floor: calc(var(--u) * 30); }
+  .r-leave .set { --u: min(var(--ru), calc((var(--fh) - var(--ru) * 89) / 104)); transform: none; flex-direction: column-reverse; align-items: stretch; left: 6vw; right: 6vw; gap: calc(var(--u) * 3); bottom: calc(var(--floor) - var(--u) * 2); }
+  .r-leave .set > div:first-child { align-self: center; }
+  .r-leave .set svg.prop { width: calc(var(--u) * 40) !important; }
+  .r-leave .ship { padding-bottom: 0; justify-items: stretch; gap: calc(var(--u) * 1.8); }
+  .r-leave .cal { gap: calc(var(--u) * 1); margin-bottom: calc(var(--u) * .4); }
+  .r-leave .cal span { flex: 1; text-align: center; font-size: calc(var(--u) * 3.2); padding: calc(var(--u) * 1.1) 0; border-radius: calc(var(--u) * .8); }
+  .r-leave .tag { max-width: none; font-size: calc(var(--u) * 3.4); padding: calc(var(--u) * 1.7) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 1.2); }
   .set.col { left: 50%; right: auto; margin-left: calc(var(--u) * -19); }
   /* the two card stacks grow to fill what is left under the copy: as wide as the screen allows, or as tall
      as the room between the copy (which ends about 80 and 85 units down) and the bottom edge */
@@ -371,7 +386,6 @@ body.previewing { overflow: hidden; }
   .ev .name { font-size: calc(var(--u) * 1.2); }
   .key { font-size: calc(var(--u) * 1.3); }
   .ev .miss, .ruler span, .line80 span { font-size: calc(var(--u) * 1.1); }
-  .plate .d b { font-size: calc(var(--pu) * 2.3); }
   /* rooms whose floor is bare: on a shorter screen the floor line stays where the 390x844 drawing has it
      (145 units from the top) and the floor gets shallower, instead of the props climbing into the copy */
   .r-ruler, .r-playbook, .r-rigor, .r-mcp { --floor: max(calc(var(--u) * 14), min(33%, calc(100% - var(--u) * 145))); }
@@ -379,7 +393,21 @@ body.previewing { overflow: hidden; }
   .r-playbook .set { bottom: calc(var(--floor) - var(--u) * 10.5); }   /* the book sits lower so the memoji behind it clears the last line of copy */
   .pol a { font-size: calc(var(--u) * 2.3); }
   .lbl { font-size: calc(var(--u) * 1.3); }
-  .pol .stars { font-size: calc(var(--u) * 2.6); }
+  /* people room: the floor comes up to the memoji's feet and the four notes fill it */
+  .r-people { --floor: calc(100% - var(--u) * 90); }
+  .set.pins { --u: min(var(--ru), calc((var(--fh) - var(--ru) * 96) / 100)); left: calc(50% - var(--u) * 46); right: calc(50% - var(--u) * 46); }   /* two notes to a row at every size */
+  .pol a { font-size: calc(var(--u) * 2.8); }
+  .pol .stars { font-size: calc(var(--u) * 3.2); }
+  /* closing page: larger list, the rating on two lines, larger buttons and memoji. Drawn for a screen 192
+     units tall; on a shorter one the whole page scales down. */
+  .r-outro { --u: min(var(--ru), calc(var(--fh) / 192)); }
+  .pad ul { font-size: calc(var(--u) * 5.6); line-height: 1.5; }
+  .pad .rate { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 2); }
+  .pad .rate .stamp { font-size: calc(var(--u) * 14); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border-width: calc(var(--u) * .5); }
+  .pad .rate .say { font-size: calc(var(--u) * 14); }
+  .pad .ends { gap: calc(var(--u) * 1.6); }
+  .pad .btn { font-size: calc(var(--u) * 3.1); padding: calc(var(--u) * 2) calc(var(--u) * 3.2); }
+  .pad .who { width: calc(var(--u) * 40); right: 3vw; bottom: calc(var(--u) * -2); margin-bottom: 0; }
 }
 
 </style>
