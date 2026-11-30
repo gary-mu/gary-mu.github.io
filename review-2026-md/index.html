@@ -25,13 +25,12 @@
   --floor: 27%;
   --ox: 0px;              /* side margin of the upright layout when it is narrower than the screen */
 }
-/* Upright screens. The unit follows the width until the screen is short for its width (shorter than the
-   390x844 phone this layout was drawn on); from there it follows the height. Text and props then keep
-   their distance on short phones and on tablets, where width-only sizing ran the copy into the props.
-   svh is the height with the browser's bars showing, so nothing resizes as they slide away. */
+/* Upright screens. The unit is the width on every phone, so words stay full size. Only when the screen is
+   short for its width (a small phone with the browser's bars showing, a tablet held upright) does it follow
+   the height, so the copy and the props keep their distance. svh is the height with the bars showing. */
 @media (max-aspect-ratio: 4/5) {
-  :root { --u: min(1vw, .463vh); --ox: calc((100vw - var(--u) * 100) / 2); --k: 1.85; --pk: 1.6; --floor: 33%; }
-  @supports (height: 1svh) { :root { --u: min(1vw, .463svh); } }
+  :root { --u: min(1vw, .57vh); --ox: calc((100vw - var(--u) * 100) / 2); --k: 1.85; --pk: 1.6; --floor: 33%; --fh: 100vh; --ru: var(--u); }   /* --ru: the room's unit, for sets that set their own */
+  @supports (height: 1svh) { :root { --u: min(1vw, .57svh); --fh: 100dvh; } }   /* --fh: the height on screen right now */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
@@ -78,7 +77,7 @@ a { color: inherit; }
 .who.c { left: 50%; margin-left: calc(var(--u) * -9.5 * var(--pk)); }
 .who.r { right: calc(var(--u) * 9); }
 .who.l { left: calc(var(--u) * 60); }
-@media (max-aspect-ratio: 4/5) { .who.r, .who.l { left: auto; right: calc(var(--ox) + var(--u) * 6); } .who.s { left: auto; right: calc(var(--ox) + var(--u) * 5); width: calc(var(--u) * 22); bottom: calc(var(--floor) + var(--u) * 30); margin-bottom: 0; } .sticker { top: calc(var(--u) * -8.5); right: calc(var(--u) * -1); width: calc(var(--u) * 8.5); } }
+@media (max-aspect-ratio: 4/5) { .who.r, .who.l { left: auto; right: calc(var(--ox) + var(--u) * 6); } .who.s { left: auto; right: calc(var(--ox) + var(--u) * 5); width: calc(var(--u) * 22); bottom: calc(var(--floor) + var(--u) * 30); margin-bottom: 0; } .sticker { top: calc(var(--u) * -8.5); right: calc(var(--u) * 1.2); width: calc(var(--u) * 8.5); } }
 .shadow { position: absolute; z-index: 2; bottom: calc(var(--floor) - var(--u) * 5); height: calc(var(--u) * 3); border-radius: 50%; background: rgba(0,0,0,.16); filter: blur(calc(var(--u) * .9)); }
 svg.prop { display: block; overflow: visible; }
 .count { font-variant-numeric: tabular-nums; }
@@ -345,8 +344,8 @@ body.previewing { overflow: hidden; }
   .cal span, .dots31 p, .box .l, .ev .v { font-size: calc(var(--u) * 1.3); }
   .r-open .set { left: auto; right: calc(var(--ox) + var(--u) * 6); justify-content: flex-end; transform-origin: bottom right; }
   .nums { transform: scale(1.6); gap: calc(var(--u) * 2.5); }
-  .num .n { font-size: calc(var(--u) * 6); }
-  .num .l { font-size: calc(var(--u) * 1.55); max-width: calc(var(--u) * 17); line-height: 1.25; }
+  .num .n { font-size: calc(var(--u) * 6.8); }
+  .num .l { font-size: calc(var(--u) * 1.8); max-width: calc(var(--u) * 18); line-height: 1.25; }
   /* plates size from --pu, which shrinks on tall tablets so two rows still fit on the floor */
   .plates { --pu: min(1vw, .46vh); transform: none; flex-wrap: wrap; gap: calc(var(--pu) * 3) calc(var(--pu) * 2); left: 4vw; right: 4vw; bottom: calc(var(--pu) * 5); }
   .plate { width: calc(var(--pu) * 28); }
@@ -357,10 +356,25 @@ body.previewing { overflow: hidden; }
   .plate .d b { font-size: calc(var(--pu) * 2); }
   .plate .stamp { font-size: calc(var(--pu) * 2.7); }
   .boxes .side { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: calc(var(--u) * 4); width: max-content; justify-items: center; }
-  .r-leave .set { transform: scale(1.5); gap: calc(var(--u) * 2.5); }
+  .r-leave .set { transform: scale(1.75); gap: calc(var(--u) * 2.5); }
   .set.col { left: 50%; right: auto; margin-left: calc(var(--u) * -19); }
-  .r-rigor .set, .r-swap .set { transform: scale(1.5); }
-  .r-swap .set { bottom: calc(var(--floor) - var(--u) * 26); }
+  /* the two card stacks grow to fill what is left under the copy: as wide as the screen allows, or as tall
+     as the room between the copy (which ends about 80 and 85 units down) and the bottom edge */
+  .r-rigor .set, .r-swap .set { transform: scale(1.5); bottom: 4vw; }
+  .r-rigor .set { --u: min(1.61vw, calc((var(--fh) - var(--ru) * 89.5) / 63.1)); }
+  .r-swap .set { --u: min(1.61vw, calc((var(--fh) - var(--ru) * 94.5) / 54.9)); }
+  /* small print, large enough to read on a phone */
+  .md { font-size: calc(var(--u) * 1.4 * var(--k)); }
+  .quote { font-size: calc(var(--u) * 2.6); }
+  .meta { font-size: calc(var(--u) * 2.1); }
+  .btn { font-size: calc(var(--u) * 1.4 * var(--k)); }
+  .ev .name { font-size: calc(var(--u) * 1.2); }
+  .key { font-size: calc(var(--u) * 1.3); }
+  .ev .miss, .ruler span, .line80 span { font-size: calc(var(--u) * 1.1); }
+  .plate .d b { font-size: calc(var(--pu) * 2.3); }
+  /* rooms whose floor is bare: on a shorter screen the floor line stays where the 390x844 drawing has it
+     (145 units from the top) and the floor gets shallower, instead of the props climbing into the copy */
+  .r-ruler, .r-playbook, .r-rigor, .r-mcp { --floor: max(calc(var(--u) * 14), min(33%, calc(100% - var(--u) * 145))); }
   .index { --u: 1vw; }   /* the index scrolls, so its cards keep their width-based size */
   .r-playbook .set { bottom: calc(var(--floor) - var(--u) * 10.5); }   /* the book sits lower so the memoji behind it clears the last line of copy */
   .pol a { font-size: calc(var(--u) * 2.3); }
