@@ -5,7 +5,8 @@
 // the foot of the title, and a line may touch the floor edge by a few pixels.
 // Reads review-2026-md/dist/index.html (run build.py first), ./index.html with --built, the live page with
 // --live, or MD_FILE=<another built index.html>.
-// Usage: node _build/md_overlap.js [--built | --live] [--sizes 768x1024,390x844] [--rooms swap,mcp] [--stills | --all-stills]
+// --small 10 also lists, per room, the text drawn smaller than 10 px (font size times any scale above it).
+// Usage: node _build/md_overlap.js [--built | --live] [--sizes 768x1024,390x844] [--rooms swap,mcp] [--stills | --all-stills] [--small 10]
 //        (stills go to _build/verify_out/md-ov-<room>-<size>.png; --stills keeps only the rooms with a problem)
 const puppeteer = require(process.env.PUPPETEER_CORE || "/Users/gmu/Documents/DS projects/rto_app/_build/node_modules/puppeteer-core");
 const path = require("path");
@@ -69,11 +70,21 @@ const only = arg("--rooms", "") ? arg("--rooms", "").split(",") : null;
         const cp = room.querySelector(".copy"), ink = cp ? lum(getComputedStyle(cp).color) : 0, flr = fl ? lum(getComputedStyle(fl).backgroundColor) : 0;
         const lowContrast = Math.abs(ink - flr) < 0.35;
         const onFloor = lowContrast ? Math.max(0, ...lines.filter((a) => /say|md/.test(a.who)).map((a) => a.b - ft)) : 0;
-        return { over: Math.round(over), pair, gap: gap === Infinity ? null : Math.round(gap), off, onFloor: Math.round(onFloor), lines: lines.length, props: props.length };
+        const small = [];
+        room.querySelectorAll("*").forEach((el) => {
+          if (!vis(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1)) return;
+          const q = el.getBoundingClientRect(); if (q.width < 2 || !el.offsetWidth) return;
+          let sc = 1, n = el; while (n && n !== room) { const t = getComputedStyle(n).transform; if (t && t !== "none") { const m = t.match(/matrix\(([^,]+),\s*([^,]+)/); if (m) sc *= Math.hypot(+m[1], +m[2]); } n = n.parentElement; }
+          const px = parseFloat(getComputedStyle(el).fontSize) * sc;
+          small.push({ px: +px.toFixed(1), who: (typeof el.className === "string" ? el.className : el.tagName) + ":" + el.textContent.trim().slice(0, 22) });
+        });
+        small.sort((a, b) => a.px - b.px);
+        return { small: small.slice(0, 60), over: Math.round(over), pair, gap: gap === Infinity ? null : Math.round(gap), off, onFloor: Math.round(onFloor), lines: lines.length, props: props.length };
       }, id);
       const cell = res.err ? res.err : res.over > 2 ? `OVER ${res.over}` : res.off ? "OFF" : res.onFloor > 8 ? `floor ${res.onFloor}` : `ok ${res.gap === null ? "-" : res.gap}`;
       if (/OVER|OFF|floor/.test(cell)) { bad++; if (res.pair) (table.__notes = table.__notes || []).push(`${id} @ ${w}x${h}: ${cell}  ${res.pair || res.off}`); }
       (table[id] = table[id] || {})[`${w}x${h}`] = cell;
+      if (process.argv.includes("--small")) { const lim = +arg("--small", 10) || 10; const seen = new Set(); (table.__small = table.__small || []).push(`${id} @ ${w}x${h}: ` + res.small.filter((x) => x.px < lim && !seen.has(x.who.split(":")[0] + x.px) && seen.add(x.who.split(":")[0] + x.px)).map((x) => `${x.px} ${x.who}`).join(" | ")); }
       if (allStills || (stills && /OVER|OFF|floor/.test(cell))) await p.screenshot({ path: path.join(out, `md-ov-${id}-${w}x${h}.png`) });
     }
     await p.close();
@@ -82,6 +93,7 @@ const only = arg("--rooms", "") ? arg("--rooms", "").split(",") : null;
   console.log(pad("room", 10) + cols.map((c) => pad(c, 11)).join(""));
   for (const [id] of ROOMS) if (table[id]) console.log(pad(id, 10) + cols.map((c) => pad(table[id][c], 11)).join(""));
   (table.__notes || []).forEach((n) => console.log("  " + n));
+  (table.__small || []).forEach((n) => console.log("  small text: " + n));
   console.log(`\n${bad} problem cell(s)`);
   await b.close();
   process.exit(bad ? 1 : 0);
