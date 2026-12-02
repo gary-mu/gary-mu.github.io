@@ -70,6 +70,7 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("reels: top track says improved significantly from baseline, not 'missed first'", /Each new one improved significantly from baseline/.test(t) && !/missed first/i.test(t));
   ok("reels: Math Visual card says rigor and an expanded model offering, not 'Honest numbers'", /Raised the rigor of Math Visual/.test(t) && /The experiment expanded our model offering to a second provider\./.test(t) && !/Honest numbers|and I said so/i.test(t));
   ok("reels: last card links to REVIEW.md", (await p.$$eval('#cards a[href="../review-2026-md/"]', (a) => a.length)) === 1);
+  ok("reels: last card says the full six are in REVIEW.md and in the doc, not 'the main site'", /the full six, with evidence, are in REVIEW\.md and in the doc/.test(t) && !/main site/i.test(t));
   ok("reels: no link to the full site", await p.evaluate(() => ![...document.querySelectorAll("a[href]")].some((x) => /review-2026\/?$/.test(x.getAttribute("href")) || /full site/i.test(x.textContent + " " + (x.getAttribute("aria-label") || "") + " " + (x.title || "")))));
   const n = await p.$$eval("#cards .card", (c) => c.length);
   await p.keyboard.press("p");
