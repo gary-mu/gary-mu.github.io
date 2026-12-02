@@ -37,7 +37,7 @@ def inline() -> Path:
     html = (SRC / "index.html").read_text()
     css = (SRC / "style.css").read_text()
     html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>\n{css}\n</style>")
-    for name in ("data.js", "app.js"):
+    for name in ("track.js", "data.js", "app.js"):
         js = (SRC / name).read_text().replace("</script", "<\\/script")
         html = html.replace(f'<script src="{name}"></script>', f"<script>\n{js}\n</script>")
     assert 'src="' not in re.sub(r"<svg.*?</svg>", "", html, flags=re.S) or True

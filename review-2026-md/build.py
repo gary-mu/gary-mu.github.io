@@ -43,6 +43,8 @@ def inline() -> Path:
     app = (SRC / "app.js").read_text().replace("</script", "<\\/script")
     html = html.replace('<script src="data.js"></script>', f"<script>\n{data}\n</script>")
     html = html.replace('<script src="app.js"></script>', f"<script>\n{app}\n</script>")
+    track = (DATA.parent / "track.js").read_text().replace("</script", "<\\/script")   # shared analytics
+    html = html.replace('<script src="track.js"></script>', f"<script>\n{track}\n</script>")
     html = inline_images(html)
     DIST.mkdir(exist_ok=True)
     out = DIST / "index.html"
