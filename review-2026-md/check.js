@@ -58,9 +58,9 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
 
   const label = await page.evaluate(() => document.querySelector('.r-outro [data-do="preview"]').textContent + (document.querySelector('.r-outro [data-do="copy"]') ? " +copy" : ""));
   await page.evaluate(() => document.querySelector('.r-outro [data-do="preview"]').click()); await sleep(200);
-  const pv = await page.evaluate(() => { const t = document.querySelector("#tldr"); return { open: !t.hidden, n: t.querySelectorAll("li").length, text: [...t.querySelectorAll("li")].map((l) => "• " + l.textContent).join("\n") }; });
-  ok("the last room has one 'preview & copy my impact tl;dr' button that opens the six bullets", label === "preview & copy my impact tl;dr" && pv.open && pv.n === 6, `${label} | ${pv.n}`);
-  const want = await page.evaluate(() => window.REVIEW.glance.map((g) => "• " + g.head + " " + g.body).join("\n"));
+  const pv = await page.evaluate(() => { const t = document.querySelector("#tldr"); return { open: !t.hidden, n: t.querySelectorAll("li").length, sumFirst: !!t.querySelector(".sheet .sum + ul"), text: t.querySelector(".sum").textContent + "\n\n" + [...t.querySelectorAll("li")].map((l) => "• " + l.textContent).join("\n") }; });
+  ok("the last room has one 'preview & copy my impact tl;dr' button that opens the summary paragraph above the six bullets", label === "preview & copy my impact tl;dr" && pv.open && pv.n === 6 && pv.sumFirst, `${label} | ${pv.n}`);
+  const want = await page.evaluate(() => window.REVIEW.glanceSummary + "\n\n" + window.REVIEW.glance.map((g) => "• " + g.head + " " + g.body).join("\n"));
   ok("the preview shows exactly the text the button copies", pv.text === want);
   const yb = (await state()).y; await page.mouse.wheel({ deltaY: 900 }); await sleep(300);
   ok("the film stays put while the preview is open", Math.abs((await state()).y - yb) < 2);
