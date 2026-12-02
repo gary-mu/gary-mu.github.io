@@ -78,6 +78,7 @@ const ok = (name, cond, extra) => { cond ? pass++ : fail++; console.log(`${cond 
   ok("REVIEW.md: button clicks carry readable names", need.every((n) => bc.includes(n)), need.filter((n) => !bc.includes(n)).join(" | ") || [...new Set(bc)].join(" | "));
   const last = (await events(p, "button_click")).find((e) => e.button_name === "Preview & copy my impact tl;dr");
   ok("REVIEW.md: a click says which edition and room it happened in", last && last.edition === "REVIEW.md" && last.room_name === "Closing: what comes next, and the rating", last && last.room_name);
+  ok("REVIEW.md: a click carries the room number, and a room view clears the button name", last.room_number === 12 && (await p.evaluate(() => window.dataLayer.filter((e) => e && e.event === "room_view").every((e) => "button_name" in e && e.button_name === undefined))));
   ok("REVIEW.md: no symbols or arrows in any name", [...bc, ...rv.map((e) => e.room_name)].every((n) => !/[↗↻=|❚▶✕]/.test(n) && n === n.trim() && n.length > 0));
   ok("REVIEW.md: no page errors", o.errs.length === 0, o.errs[0]);
   await p.close();

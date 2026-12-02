@@ -199,7 +199,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
    It loads the site's Google Tag Manager container and pushes two named events to the data layer:
 
      room_view     { edition, room_name, room_number }   once per room per visit, after 1 s in the room
-     button_click  { edition, button_name, room_name }   every click on a button or link
+     button_click  { edition, button_name, room_name, room_number }   every click on a button or link
 
    "Room" is a room in REVIEW.md, a card in the Story, a scene in the trailer, a section on the full site.
    Tag Manager is not loaded for local files, localhost, automated browsers, or ?shot / ?capture / ?notrack,
@@ -210,7 +210,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   var edition = document.documentElement.getAttribute("data-edition") || document.title;
   var quiet = location.protocol === "file:" || !!navigator.webdriver ||
     /^(localhost|127\.|\[::1\])/.test(location.hostname) || /[?&](shot|capture|notrack)\b/.test(location.search);
-  var DWELL = 1000, seen = {}, here = "", timer = 0;
+  var DWELL = 1000, seen = {}, here = "", hereNo, timer = 0;
 
   function clean(s) {          // readable name: no arrows or glyphs, single spaces, first letter upper case
     s = String(s || "").replace(/[^\p{L}\p{N}\p{P}\p{Zs}&+%$]/gu, " ").replace(/\s+/g, " ").trim();
@@ -218,17 +218,17 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   }
   function view(name, number) {
     name = clean(name); if (!name || name === here) return;
-    here = name; clearTimeout(timer);
+    here = name; hereNo = number; clearTimeout(timer);
     if (seen[name]) return;
     timer = setTimeout(function () {
       if (here !== name || seen[name] || document.body.classList.contains("reading")) return;
       seen[name] = 1;
-      dl.push({ event: "room_view", edition: edition, room_name: name, room_number: number });
+      dl.push({ event: "room_view", edition: edition, room_name: name, room_number: number, button_name: undefined });   // Tag Manager keeps old values: clear the other event's field
     }, DWELL);
   }
   function click(name) {
     name = clean(name); if (!name) return;
-    dl.push({ event: "button_click", edition: edition, button_name: name.slice(0, 100), room_name: here });
+    dl.push({ event: "button_click", edition: edition, button_name: name.slice(0, 100), room_name: here, room_number: hereNo });
   }
   window.reviewTrack = { quiet: quiet, view: view, click: click, clean: clean };
 
