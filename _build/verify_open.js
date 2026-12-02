@@ -35,6 +35,7 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("main: hero says eight evaluators shipped or upgraded", /Eight evaluators shipped or upgraded\./.test(t));
   ok("main: no 'Four literacy evaluators' headline left", !/Four literacy evaluators\./.test(t));
   ok("main: links to REVIEW.md", (await p.$$eval('a[href="../review-2026-md/"]', (a) => a.length)) >= 2);
+  ok("main: the at-a-glance bullets are in the first person (no 'Gary', 'his' or leave)", await p.evaluate(() => { const t = [...document.querySelectorAll("#glance-list li")].map((l) => l.textContent).join(" "); return /the team chose my bottom-up design/.test(t) && !/\bGary\b|\bhis\b|\bhe\b|on leave/.test(t); }));
   await p.screenshot({ path: path.join(out, "open-main-hero.png") });
   await p.evaluate(() => document.querySelector("#numbers").scrollIntoView()); await wait(1800);
   const tile = await p.evaluate(() => document.querySelector("#bento").innerText.replace(/\s+/g, " "));
@@ -140,6 +141,7 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("REVIEW.md: no 'model swap' or '88 model settings' left", !/model swap|88 model settings/i.test(rd + sw + (await p.evaluate(() => document.querySelector("#stage").textContent))));
   ok("REVIEW.md: closing page and plain text list the three 2027 growth areas", await p.evaluate((rd) => { const want = ["how I want to grow in 2027", "grow from tool builder to build partner", "lead the standard for testing and approving model changes", "help the team make AI-native its default way of building"], st = document.querySelector("#stage").textContent; return want.every((w) => st.includes(w) && rd.includes(w)) && !/doing more of in 2027/.test(st + rd); }, rd));
   ok("REVIEW.md: the tl;dr sheet and plain text open with the one-paragraph summary, above the six bullets", await p.evaluate(() => { const s = window.REVIEW.glanceSummary, a = document.querySelector("#tldr .sheet .sum + ul"), b = document.querySelector("#read .sum + ul.gl"); return /^In 2026 I standardized how the team builds evaluators/.test(s) && !!a && !!b && a.previousElementSibling.textContent === s && b.previousElementSibling.textContent === s && a.children.length === 6; }));
+  ok("REVIEW.md: the six tl;dr bullets are in the first person (no 'Gary', 'his' or leave)", await p.evaluate(() => { const t = [...document.querySelectorAll("#tldr li")].map((l) => l.textContent).join(" "); return /the team chose my bottom-up design/.test(t) && /the team shipped the rest of the complete QTC on the same playbook\./.test(t) && !/\bGary\b|\bhis\b|\bhe\b|on leave/.test(t); }));
   ok("REVIEW.md: no link to the full site", await p.evaluate(() => ![...document.querySelectorAll("a[href]")].some((x) => /review-2026\/?$/.test(x.getAttribute("href")) || /full site/i.test(x.textContent))));
   await p.close();
 
