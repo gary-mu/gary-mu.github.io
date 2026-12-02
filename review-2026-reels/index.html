@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-edition="Story">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -193,8 +193,63 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 }
 
 </style>
+  <!-- analytics: Google Tag Manager + named events (shared review-2026/src/track.js) -->
+  <script>
+/* Analytics for the review pages. Shared by the four editions (each build inlines this file).
+   It loads the site's Google Tag Manager container and pushes two named events to the data layer:
+
+     room_view     { edition, room_name, room_number }   once per room per visit, after 1 s in the room
+     button_click  { edition, button_name, room_name }   every click on a button or link
+
+   "Room" is a room in REVIEW.md, a card in the Story, a scene in the trailer, a section on the full site.
+   Tag Manager is not loaded for local files, localhost, automated browsers, or ?shot / ?capture / ?notrack,
+   so test runs and video captures never reach the reports. Events are still pushed, so checks can read them. */
+(function () {
+  var GTM = "GTM-TNMXBFM";
+  var dl = (window.dataLayer = window.dataLayer || []);
+  var edition = document.documentElement.getAttribute("data-edition") || document.title;
+  var quiet = location.protocol === "file:" || !!navigator.webdriver ||
+    /^(localhost|127\.|\[::1\])/.test(location.hostname) || /[?&](shot|capture|notrack)\b/.test(location.search);
+  var DWELL = 1000, seen = {}, here = "", timer = 0;
+
+  function clean(s) {          // readable name: no arrows or glyphs, single spaces, first letter upper case
+    s = String(s || "").replace(/[^\p{L}\p{N}\p{P}\p{Zs}&+%$]/gu, " ").replace(/\s+/g, " ").trim();
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+  }
+  function view(name, number) {
+    name = clean(name); if (!name || name === here) return;
+    here = name; clearTimeout(timer);
+    if (seen[name]) return;
+    timer = setTimeout(function () {
+      if (here !== name || seen[name] || document.body.classList.contains("reading")) return;
+      seen[name] = 1;
+      dl.push({ event: "room_view", edition: edition, room_name: name, room_number: number });
+    }, DWELL);
+  }
+  function click(name) {
+    name = clean(name); if (!name) return;
+    dl.push({ event: "button_click", edition: edition, button_name: name.slice(0, 100), room_name: here });
+  }
+  window.reviewTrack = { quiet: quiet, view: view, click: click, clean: clean };
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-track], button, a[href], [role=button]");
+    if (!b) return;
+    click(b.getAttribute("data-track") || b.getAttribute("aria-label") || b.textContent || b.getAttribute("title"));
+  }, true);
+
+  if (quiet) return;
+  dl.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  var f = document.getElementsByTagName("script")[0], j = document.createElement("script");
+  j.async = true; j.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM;
+  f.parentNode.insertBefore(j, f);
+})();
+
+</script>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TNMXBFM" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="stage">
     <div class="phone" id="phone">
       <div class="progress" id="progress" aria-hidden="true"></div>
@@ -383,11 +438,13 @@ window.REVIEW = {
     { group: "Partners", names: ["ANET", "SAP", "SuperAnnotate", "LangChain", "TypeSafe AI"] }
   ],
 
-  // 2026 at-a-glance: six bullets a manager can paste as-is (third person)
+  // 2026 at-a-glance: six bullets, ready to paste (first person)
+  // one-paragraph summary shown above the six bullets in REVIEW.md's tl;dr (first person)
+  glanceSummary: "In 2026 I standardized how the team builds evaluators, scaled it, and made it AI-native. I made GEPA the default optimizer for every 2026 evaluator and for OASIS, and turned it into a sprint playbook that delivered four QTC evaluators in about two weeks each, with the team shipping the rest on the same playbook. I solved problems by shipping prototypes: GLA 2.0, OASIS, and Conventionality distilled into an 8B open-source model at 84% on held-out expert data. I raised the rigor bar by benchmarking Math Visual across two providers and by leading the Vocabulary and Sentence Structure model update, where 88 experiments showed no significant accuracy impact. I then repackaged OASIS as an MCP server and a Claude plugin, so anyone on the team can build an evaluator by asking Claude, and I streamlined the data science interview loop.",
   glance: [
     { head: "Standardized team-wide evaluator building on GEPA.", body: "Introduced prompt programming with DSPy and made GEPA the default optimizer for every 2026 evaluator and for OASIS, replacing hand-written prompts with evidence-driven ones that the whole team now builds with." },
-    { head: "Pioneered a tried-and-true evaluator sprint playbook to scale eval building.", body: "Expert kickoff, distilled prompt, GEPA, live sniff test, Trust review, ship: four QTC evaluators delivered in about two weeks each (Subject Matter Knowledge, Conventionality, Purpose, Intertextuality), with the rest of the complete QTC shipping on the same playbook while Gary was on leave." },
-    { head: "Solved problems by shipping prototypes, not proposals.", body: "GLA 2.0 (three working prototypes, the team chose his bottom-up design, shipped Jun 23), OASIS (a self-serve evaluator studio live on Databricks with SSO), and QTC distillation (Conventionality distilled into an 8B open-source model at 84% on held-out expert data, no API cost)." },
+    { head: "Pioneered a tried-and-true evaluator sprint playbook to scale eval building.", body: "Expert kickoff, distilled prompt, GEPA, live sniff test, Trust review, ship: four QTC evaluators delivered in about two weeks each (Subject Matter Knowledge, Conventionality, Purpose, Intertextuality), and the team shipped the rest of the complete QTC on the same playbook." },
+    { head: "Solved problems by shipping prototypes, not proposals.", body: "GLA 2.0 (three working prototypes, the team chose my bottom-up design, shipped Jun 23), OASIS (a self-serve evaluator studio live on Databricks with SSO), and QTC distillation (Conventionality distilled into an 8B open-source model at 84% on held-out expert data, no API cost)." },
     { head: "Raised the rigor bar for evaluators.", body: "Benchmarked the Math Visual evaluator across two providers on 295 real K-12 figures, 885 verdicts each, reported with confidence intervals, and traced 16 of 31 misses to a single prompt rule, now the P0 fix on the roadmap. Led the Vocabulary and Sentence Structure model update across Engineering, Product and Trust ahead of the Jan 14, 2027 model retirement, with 88 experiments showing no significant accuracy impact, and validated a fix contributed by CommonLit's CTO, our first public engagement." },
     { head: "Made evaluator building AI-native.", body: "Repackaged OASIS as an MCP server hosted on Databricks and a Claude plugin, so anyone on the team can build an evaluator by asking Claude: it profiles the data, runs a model sweep, optimizes with GEPA and reports held-out lift, several evaluators per request. Merged, demoed to the team on Nov 18 with an install guide, and scoped next for external partners." },
     { head: "Elevated team process.", body: "Streamlined the data science interview loop by porting the technical exercise to HackerRank and writing the competency and interview guide, then covered an onsite on short notice to keep the Senior DS hire on schedule." }
@@ -528,6 +585,8 @@ window.REVIEW = {
     fills.forEach((f, j) => (f.style.width = j < idx ? "100%" : "0%"));
     countUp(els[idx]);
     reflectPause();
+    const k = els[idx].querySelector(".kicker");   // analytics: which card is on screen
+    window.reviewTrack?.view(idx === 0 ? "Card 1: Cover" : `Card ${idx + 1}: ${k ? k.textContent : ""}`, idx + 1);
   }
   const next = () => (idx < cards.length - 1 ? show(idx + 1) : null);
   const prev = () => (elapsed > 1500 ? show(idx) : show(idx - 1));

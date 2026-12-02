@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-edition="Full site">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -358,8 +358,63 @@ footer a { color: var(--ink-2); }
 }
 
 </style>
+  <!-- analytics: Google Tag Manager + named events (shared review-2026/src/track.js) -->
+  <script>
+/* Analytics for the review pages. Shared by the four editions (each build inlines this file).
+   It loads the site's Google Tag Manager container and pushes two named events to the data layer:
+
+     room_view     { edition, room_name, room_number }   once per room per visit, after 1 s in the room
+     button_click  { edition, button_name, room_name }   every click on a button or link
+
+   "Room" is a room in REVIEW.md, a card in the Story, a scene in the trailer, a section on the full site.
+   Tag Manager is not loaded for local files, localhost, automated browsers, or ?shot / ?capture / ?notrack,
+   so test runs and video captures never reach the reports. Events are still pushed, so checks can read them. */
+(function () {
+  var GTM = "GTM-TNMXBFM";
+  var dl = (window.dataLayer = window.dataLayer || []);
+  var edition = document.documentElement.getAttribute("data-edition") || document.title;
+  var quiet = location.protocol === "file:" || !!navigator.webdriver ||
+    /^(localhost|127\.|\[::1\])/.test(location.hostname) || /[?&](shot|capture|notrack)\b/.test(location.search);
+  var DWELL = 1000, seen = {}, here = "", timer = 0;
+
+  function clean(s) {          // readable name: no arrows or glyphs, single spaces, first letter upper case
+    s = String(s || "").replace(/[^\p{L}\p{N}\p{P}\p{Zs}&+%$]/gu, " ").replace(/\s+/g, " ").trim();
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+  }
+  function view(name, number) {
+    name = clean(name); if (!name || name === here) return;
+    here = name; clearTimeout(timer);
+    if (seen[name]) return;
+    timer = setTimeout(function () {
+      if (here !== name || seen[name] || document.body.classList.contains("reading")) return;
+      seen[name] = 1;
+      dl.push({ event: "room_view", edition: edition, room_name: name, room_number: number });
+    }, DWELL);
+  }
+  function click(name) {
+    name = clean(name); if (!name) return;
+    dl.push({ event: "button_click", edition: edition, button_name: name.slice(0, 100), room_name: here });
+  }
+  window.reviewTrack = { quiet: quiet, view: view, click: click, clean: clean };
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-track], button, a[href], [role=button]");
+    if (!b) return;
+    click(b.getAttribute("data-track") || b.getAttribute("aria-label") || b.textContent || b.getAttribute("title"));
+  }, true);
+
+  if (quiet) return;
+  dl.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  var f = document.getElementsByTagName("script")[0], j = document.createElement("script");
+  j.async = true; j.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM;
+  f.parentNode.insertBefore(j, f);
+})();
+
+</script>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TNMXBFM" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="ambient"></div>
   <div class="grain"></div>
 
@@ -1180,6 +1235,16 @@ window.REVIEW = {
   /* ---------- at-a-glance ---------- */
   const gl = $("#glance-list");
   D.glance.forEach((g) => gl.appendChild(el("li", {}, `<b>${g.head}</b> ${g.body}`)));
+  /* ---------- analytics: which section is at the middle of the screen ---------- */
+  if (window.reviewTrack && "IntersectionObserver" in window) {
+    const secs = Array.from(document.querySelectorAll("section"));
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const s = e.target, k = s.querySelector(".kicker, h2");
+      reviewTrack.view(s.classList.contains("hero") ? "Opening" : k ? k.textContent : s.id, secs.indexOf(s) + 1);
+    }), { rootMargin: "-50% 0px -50% 0px" });
+    secs.forEach((s) => io.observe(s));
+  }
 })();
 
 </script>
