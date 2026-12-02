@@ -138,6 +138,7 @@ const ok = (name, cond, extra = "") => { cond ? pass++ : fail++; console.log((co
   ok("REVIEW.md: Trust card says approved", /reviewed and approved the update/.test(sw));
   ok("REVIEW.md: chapter 6 says model update, 88 experiments and the first public engagement", /A model update, led across teams\./.test(sw) && /across 88 experiments/.test(sw) && /In our first public engagement, CommonLit's CTO sent a fix/.test(sw) && /6\. lead the model update across teams/.test(rd) && /across 88 experiments found no significant impact/.test(rd) && /In our first public engagement, CommonLit's CTO/.test(rd));
   ok("REVIEW.md: no 'model swap' or '88 model settings' left", !/model swap|88 model settings/i.test(rd + sw + (await p.evaluate(() => document.querySelector("#stage").textContent))));
+  ok("REVIEW.md: closing page and plain text list the three 2027 growth areas", await p.evaluate((rd) => { const want = ["how I want to grow in 2027", "grow from tool builder to build partner", "lead the standard for testing and approving model changes", "help the team make AI-native its default way of building"], st = document.querySelector("#stage").textContent; return want.every((w) => st.includes(w) && rd.includes(w)) && !/doing more of in 2027/.test(st + rd); }, rd));
   ok("REVIEW.md: no link to the full site", await p.evaluate(() => ![...document.querySelectorAll("a[href]")].some((x) => /review-2026\/?$/.test(x.getAttribute("href")) || /full site/i.test(x.textContent))));
   await p.close();
 

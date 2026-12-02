@@ -402,6 +402,7 @@ body.previewing { overflow: hidden; }
      units tall; on a shorter one the whole page scales down. */
   .r-outro { --u: min(var(--ru), calc(var(--fh) / 192)); }
   .pad ul { font-size: calc(var(--u) * 5.6); line-height: 1.5; }
+  .pad li + li { margin-top: calc(var(--u) * 1.6); }
   .pad .rate { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 2); }
   .pad .rate .stamp { font-size: calc(var(--u) * 14); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border-width: calc(var(--u) * .5); }
   .pad .rate .say { font-size: calc(var(--u) * 14); }
@@ -872,11 +873,11 @@ window.REVIEW = {
     <div class="set wide pins">${pick.map((q, i) => `<div class="pol a drop" style="${T(r, 3.6 + i * 0.7)};--r:${rot[i]}deg"><p>“${esc(q.text)}”</p><div class="stars" aria-label="five stars">★★★★★</div><span>${esc(q.who)} · ${esc(q.when)}${q.url ? `<a href="${q.url}" target="_blank" rel="noopener">see it in ${esc(q.src)} ↗</a>` : ""}</span></div>`).join("")}</div>`; } });
 
   room({ id: "outro", n: "+", title: "what comes next, and the rating", crumb: "## what comes next", dur: 9.5, wall: "#f6f1e7", flr: "transparent", ink: "#1d1b22", em: "#c2311f", cls: "pad", html: (r) => `
-    <div class="copy">${md(r, 0.2, "##", "things I am doing more of in 2027")}
+    <div class="copy">${md(r, 0.2, "##", "how I want to grow in 2027")}
       <ul>
-        <li class="a" style="${T(r, 0.8)}"><span>paired tests on every model update</span></li>
-        <li class="a" style="${T(r, 1.5)}"><span>democratized eval building with OASIS, for CZI and as a potential partner solution</span></li>
-        <li class="a" style="${T(r, 2.2)}"><span>owning the planning cycle, not one project</span></li>
+        <li class="a" style="${T(r, 0.8)}"><span>grow from tool builder to build partner</span></li>
+        <li class="a" style="${T(r, 1.5)}"><span>lead the standard for testing and approving model changes</span></li>
+        <li class="a" style="${T(r, 2.2)}"><span>help the team make AI-native its default way of building</span></li>
       </ul>
       ${md(r, 3.6, "##", "self-rating")}
       <div class="rate"><span class="stamp ok a pop" style="${T(r, 4.2)}">Leading</span>${say(r, 4.8, "Performance.")}</div>
@@ -928,8 +929,8 @@ window.REVIEW = {
     <p>OASIS became an MCP server on Databricks and a Claude plugin. Anyone on the team can now build an evaluator by asking Claude: it profiles the data, sweeps models for a baseline, optimizes with GEPA, reports held-out lift and logs every run to MLflow. Merged, and demoed to the team on Nov 18. <a href="${D.meta.oasisMcpDeck}" target="_blank" rel="noopener">Deck</a>.</p>
     <h3>8. ship through other people</h3>
     <p>119 tickets opened, 40 delegated to 14 people. Five Trust reviews approved. An interview loop rebuilt and one Senior DS hired.</p>
-    <h2>things I am doing more of in 2027</h2>
-    <ul><li>paired tests on every model update</li><li>democratized eval building with OASIS, for CZI and as a potential partner solution</li><li>owning the planning cycle, not one project</li></ul>
+    <h2>how I want to grow in 2027</h2>
+    <ul><li>grow from tool builder to build partner</li><li>lead the standard for testing and approving model changes</li><li>help the team make AI-native its default way of building</li></ul>
     <h2>self-rating</h2>
     <p><b>${esc(D.rating.value)}.</b> ${esc(D.rating.meaning)}</p>
     <h2>at a glance, ready to paste</h2>
