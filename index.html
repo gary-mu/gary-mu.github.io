@@ -72,7 +72,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="panel">
 <div class="marathons__head">
 <h2>Marathons</h2>
-<a class="marathons__link label" href="https://www.strava.com/athletes/3235265">Strava &rarr;</a>
+<a class="marathons__link label" href="https://www.strava.com/athletes/3235265" target="_blank" rel="noopener noreferrer">Strava &rarr;</a>
 </div>
 <dl class="stats">
 <div class="stat stat--pb">
@@ -94,13 +94,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="majors">
 <p class="majors__label label">Six Star journey</p>
 <ul class="majors__list" aria-label="Abbott World Marathon Majors progress">
-<li class="major major--done"><span class="major__city">NYC</span><span class="major__year num">2015</span><span class="visually-hidden"> (completed)</span></li>
-<li class="major major--done"><span class="major__city">Boston</span><span class="major__year num">2024</span><span class="visually-hidden"> (completed)</span></li>
-<li class="major major--done"><span class="major__city">Chicago</span><span class="major__year num">2025</span><span class="visually-hidden"> (completed)</span></li>
-<li class="major major--done"><span class="major__city">Tokyo</span><span class="major__year num">2026</span><span class="visually-hidden"> (completed)</span></li>
+<li class="major major--done"><a class="major__link" data-major="major-nyc" href="https://results.nyrr.org/event/M2015/result/15619" target="_blank" rel="noopener noreferrer"><span class="major__city">NYC</span><span class="major__time num">3:30:49</span><span class="major__year num">2015</span><span class="visually-hidden"> (completed)</span></a></li>
+<li class="major major--done"><a class="major__link" data-major="major-boston" href="https://www.strava.com/activities/14245320158" target="_blank" rel="noopener noreferrer"><span class="major__city">Boston</span><span class="major__time num">3:22:27</span><span class="major__year num">2025</span><span class="visually-hidden"> (completed)</span></a></li>
+<li class="major major--done"><a class="major__link" data-major="major-chicago" href="https://www.strava.com/activities/16119437510" target="_blank" rel="noopener noreferrer"><span class="major__city">Chicago</span><span class="major__time num">3:07:03</span><span class="major__year num">2025</span><span class="visually-hidden"> (completed)</span></a></li>
+<li class="major major--done"><a class="major__link" data-major="major-tokyo" href="https://www.strava.com/activities/17559772769" target="_blank" rel="noopener noreferrer"><span class="major__city">Tokyo</span><span class="major__time num">3:04:35</span><span class="major__year num">2026</span><span class="visually-hidden"> (completed)</span></a></li>
 <li class="major major--next"><span class="major__city">London</span><span class="visually-hidden"> (upcoming)</span></li>
 <li class="major major--next"><span class="major__city">Berlin</span><span class="visually-hidden"> (upcoming)</span></li>
 </ul>
+<details class="archive majors__details">
+<summary><span class="archive__title">Major results</span><span class="label">4 races</span></summary>
+<ul class="applist">
+<li id="major-nyc"><a class="app" href="https://results.nyrr.org/event/M2015/result/15619" target="_blank" rel="noopener noreferrer"><span class="app__name">New York City</span><span class="app__what num">3:30:49 &middot; Nov 1, 2015</span><span class="app__host label">NYRR</span></a></li>
+<li id="major-boston"><a class="app" href="https://www.strava.com/activities/14245320158" target="_blank" rel="noopener noreferrer"><span class="app__name">Boston</span><span class="app__what num">3:22:27 &middot; Apr 21, 2025</span><span class="app__host label">Strava</span></a></li>
+<li id="major-chicago"><a class="app" href="https://www.strava.com/activities/16119437510" target="_blank" rel="noopener noreferrer"><span class="app__name">Chicago</span><span class="app__what num">3:07:03 &middot; Oct 12, 2025</span><span class="app__host label">Strava</span></a></li>
+<li id="major-tokyo"><a class="app" href="https://www.strava.com/activities/17559772769" target="_blank" rel="noopener noreferrer"><span class="app__name">Tokyo</span><span class="app__what num">3:04:35 &middot; Mar 1, 2026</span><span class="app__host label">Strava</span></a></li>
+</ul>
+</details>
 </div>
 </div>
 </div>
@@ -188,6 +197,22 @@ document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && 
     picks.forEach((p) => {
       if (p.tagName === 'BUTTON') p.addEventListener('click', () => show(p.dataset.show));
       else ['pointerenter', 'focus'].forEach((e) => p.addEventListener(e, () => show(p.dataset.show)));
+    });
+  });
+  // Mobile: tapping a completed Major tile expands Major results and scrolls to that race.
+  const majorMobile = matchMedia('(max-width: 48rem)');
+  const majorDetails = document.querySelector('.majors__details');
+  document.querySelectorAll('.major__link[data-major]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      if (!majorMobile.matches || !majorDetails) return;
+      const row = document.getElementById(link.dataset.major);
+      if (!row) return;
+      e.preventDefault();
+      majorDetails.open = true;
+      row.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+      row.classList.remove('is-flash');
+      void row.offsetWidth;
+      row.classList.add('is-flash');
     });
   });
 })();
